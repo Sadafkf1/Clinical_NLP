@@ -1,0 +1,220 @@
+# Clinical ICU NLP Pipeline Configuration
+# Update paths and parameters based on your environment
+
+# Model Configuration
+model:
+  # Clinical BERT model from HuggingFace
+  clinical_bert_name: "emilyalsentzer/Bio_ClinicalBERT"
+  # Alternative models (requires more resources):
+  # - "microsoft/BiomedNLP-PubMedBERT-base-uncased-abstract-fulltext"
+  # - "bert-base-uncased" (fallback)
+  
+  max_length: 512
+  batch_size: 8
+  learning_rate: 2e-5
+  epochs: 3
+  dropout_rate: 0.1
+  freeze_base: false
+  
+  # Path to saved model (set after training)
+  saved_model_path: "./saved_model"
+  
+# De-identification Configuration (Australian Privacy Principles compliant)
+deidentification:
+  # Date shift range in days (OAIC recommends up to 365 days)
+  date_shift_days: 365
+  
+  # Hash algorithm for identifiers (must be irreversible)
+  hash_algorithm: "sha256"
+  
+  # Redaction patterns for PHI
+  redact_patterns:
+    - pattern: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
+      label: "SSN"
+      enabled: true
+    - pattern: "[A-Za-z]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      label: "EMAIL"
+      enabled: true
+    - pattern: "\\b(?:\\+?61|0)[2-478](?:[ -]?\\d){8}\\b"
+      label: "PHONE"
+      enabled: true
+  
+  # Safe Harbor fields (HIPAA standard, adapted for Australia)
+  safe_harbor_fields:
+    - "NAMES"
+    - "DATES"
+    - "AGES>89"
+    - "PHONE"
+    - "FAX"
+    - "EMAIL"
+    - "SSN"
+    - "MRN"
+    - "MEDICARE"
+    - "ACCOUNT"
+    - "URL"
+    - "IP"
+    - "DEVICE"
+  
+  # Preserve text length with placeholders (true) or remove entirely (false)
+  preserve_length: true
+
+# ICD-10 Prediction Configuration
+icd10:
+  # Number of top predictions to return
+  top_k: 5
+  
+  # Minimum confidence threshold for including a prediction
+  confidence_threshold: 0.3
+  
+  # Use multi-label classification (true) or single-label (false)
+  multi_label: true
+  
+  # Label smoothing factor (0.0 = no smoothing)
+  label_smoothing: 0.05
+
+# Data Configuration
+data:
+  # MIMIC-III requires credentialed access via PhysioNet
+  # See: https://mimic.mit.edu/docs/gettingstarted/
+  mimic_version: "III"
+  notes_table: "NOTEEVENTS"
+  diagnoses_table: "DIAGNOSES_ICD"
+  
+  # For development/testing (set to null for full dataset)
+  sample_size: 1000
+  
+  # Note categories to include
+  note_categories:
+    - "Discharge summary"
+    - "Radiology"
+    - "Echo"
+    - "ECG"
+  
+  # Data paths (update based on your setup)
+  data_path: "./data/mimic-iii"
+  
+  # PostgreSQL connection (if using direct DB access)
+  database:
+    host: "localhost"
+    port: 5432
+    database: "mimic"
+    # Credentials should be set in environment variables, not here
+
+# Pipeline Configuration
+pipeline:
+  # Processing modes: "strict" (fail on errors) or "lenient" (skip and log)
+  mode: "lenient"
+  
+  # Enable validation after each step
+  enable_validation: true
+  
+  # Cache processed results (true/false)
+  enable_cache: false
+  
+  # Cache directory (if enabled)
+  cache_dir: "./cache"
+  
+  # Maximum retries for failed operations
+  max_retries: 3
+
+# Logging Configuration
+logging:
+  # Log levels: DEBUG, INFO, WARNING, ERROR
+  level: "INFO"
+  
+  # Audit log path (JSON lines format)
+  audit_log: "logs/audit.jsonl"
+  
+  # Processing log path
+  processing_log: "logs/processing.log"
+  
+  # Error log path
+  error_log: "logs/errors.log"
+  
+  # Log rotation
+  max_log_size_mb: 100
+  backup_count: 5
+  
+  # Include timestamps
+  include_timestamps: true
+
+# Performance Configuration
+performance:
+  # Number of worker threads for data loading
+  num_workers: 4
+  
+  # Use mixed precision training (requires GPU)
+  use_amp: false
+  
+  # Gradient accumulation steps
+  gradient_accumulation_steps: 1
+  
+  # Warmup steps for learning rate scheduler
+  warmup_steps: 100
+
+# Security Configuration
+security:
+  # Encrypt cached data (true/false)
+  encrypt_cache: false
+  
+  # Encryption key (set via environment variable if encrypt_cache=true)
+  # ENCRYPTION_KEY environment variable should be set in production
+  
+  # Require authentication for API endpoints (if using API mode)
+  require_auth: false
+  
+  # CORS allowed origins (for API mode)
+  cors_origins:
+    - "http://localhost:3000"
+
+# Development Configuration
+development:
+  # Enable debug mode (more verbose logging)
+  debug: false
+  
+  # Use mock data instead of real MIMIC-III (for testing)
+  use_mock_data: true
+  
+  # Profile memory usage
+  profile_memory: false
+  
+  # Random seed for reproducibility
+  random_seed: 42
+
+# Compliance Configuration (Australian Privacy Principles)
+compliance:
+  # Enable audit logging (required for APP compliance)
+  enable_audit: true
+  
+  # Retention period for audit logs in days (minimum 2555 for 7 years)
+  audit_retention_days: 2555
+  
+  # Require data use agreement acknowledgment
+  require_dua_acknowledgment: true
+  
+  # Data Use Agreement file path
+  dua_file: "./DUA.md"
+  
+  # Notify on potential re-identification attempts
+  notify_on_reid_attempt: true
+  
+  # Notification email (if enabled)
+  notification_email: "privacy@yourdomain.com"
+
+# API Configuration (if deploying as service)
+api:
+  # Enable REST API mode
+  enabled: false
+  
+  # Host and port
+  host: "0.0.0.0"
+  port: 8000
+  
+  # Rate limiting (requests per minute)
+  rate_limit: 60
+  
+  # API key required (set via environment variable)
+  require_api_key: false
+  
+  # Maximum request size in MB
+  max_request_size_mb: 10
