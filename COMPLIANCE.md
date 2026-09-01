@@ -57,11 +57,12 @@ Based on the OAIC's "multi-layer protection" requirement from the I-MED case:
 
 | Layer | Implementation | Compliance Reference |
 |-------|---------------|----------------------|
-| **Direct Identifier Removal** | Regex-based detection of names, MRNs, Medicare numbers | Safe Harbor method (HIPAA, adapted) |
+| **Direct Identifier Removal** | Regex-based detection of: • Patient names • MRNs (state-specific formats) • Medicare numbers (format: [2-6]\d{3} \d{5} \d) • IHI (Individual Healthcare Identifier) • DVA numbers | APP 6 - Use or disclosure of personal information |
 | **Irreversible Hashing** | SHA-256 with per-deployment salt for MRNs and Medicare numbers | APP 6 - Use or disclosure |
 | **Date Shifting** | Random shift ±365 days, preserving relative order | I-MED requirement for temporal de-identification |
-| **Aggregation** | Ages > 89 aggregated to "[AGE>89]" | HIPAA Safe Harbor §164.514(b)(2)(i) |
-| **Geographic Redaction** | Postcodes redacted when accompanied by location indicators | APP 6 - Re-identification risk |
+| ** Age Aggregation** | Ages > 89 aggregated to "[AGE>89]" | APP 6 - Use or disclosure ISOS (Information Security Online Support) guidelines |
+| **Geographic Redaction** | • Suburbs (postcodes) redacted when linked to specific locations • Postcodes with < 1,000 population automatically suppressed | APP 6 - Re-identification risk |
+| **Free Text Clinical Notes** | NLP-based detection of: • Clinical narrative identifiers • Unstructured text PHI • State-specific health service names | APP 11 - Security safeguards
 
 ### 3.2 Identifiers Removed (APP 6 Compliance)
 
