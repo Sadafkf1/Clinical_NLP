@@ -29,28 +29,56 @@ deidentification:
   
   # Redaction patterns for PHI
   redact_patterns:
-    - pattern: "\\b\\d{3}-\\d{2}-\\d{4}\\b"
-      label: "SSN"
+    # Medicare Number (
+    - pattern: "\\b[2-6]\\d{3}\\s?\\d{5}\\s?\\d\\b"
+      label: "MEDICARE"
       enabled: true
-    - pattern: "[A-Za-z]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
-      label: "EMAIL"
+      description: "Australian Medicare card number"
+    
+    # Individual Healthcare Identifier (IHI)
+    - pattern: "\\b800360[0-9]{10}\\b"
+      label: "IHI"
       enabled: true
+      description: "My Health Record identifier"
+    
+    # Department of Veterans' Affairs
+    - pattern: "\\b[Dd][0-9]{6,7}\\b"
+      label: "DVA"
+      enabled: true
+    
+    # Australian phone numbers 
     - pattern: "\\b(?:\\+?61|0)[2-478](?:[ -]?\\d){8}\\b"
       label: "PHONE"
       enabled: true
+    
+    # Email (same as US, but with .au domains)
+    - pattern: "[A-Za-z]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"
+      label: "EMAIL"
+      enabled: true
+    
+    # Australian postcodes (can help identify location)
+    - pattern: "\\b[0-9]{4}\\b"
+      label: "POSTCODE"
+      enabled: false  # May degrade NLP performance
+    
+    # Passport numbers (international patients)
+    - pattern: "\\b[A-Z][0-9]{7,8}\\b"
+      label: "PASSPORT"
+      enabled: true
   
-  # Safe Harbor fields (HIPAA standard, adapted for Australia)
+  # Safe Harbor fields 
   safe_harbor_fields:
     - "NAMES"
     - "DATES"
     - "AGES>89"
     - "PHONE"
-    - "FAX"
     - "EMAIL"
-    - "SSN"
-    - "MRN"
-    - "MEDICARE"
-    - "ACCOUNT"
+    - "MEDICARE"     
+    - "IHI"          
+    - "DVA"          
+    - "PASSPORT"     
+    - "MRN"          
+    - "ACCOUNT"      
     - "URL"
     - "IP"
     - "DEVICE"
